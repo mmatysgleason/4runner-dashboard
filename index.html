@@ -213,7 +213,7 @@
     <textarea id="logParts"></textarea>
     <label>Notes (fluid brand, tread depth, pad thickness…)</label>
     <textarea id="logNotes"></textarea>
-    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveLog()">Save</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="busy(this, saveLog)">Save</button></div>
   </div>
 </div>
 
@@ -223,7 +223,7 @@
     <div class="row" style="justify-content:space-between"><b style="font-size:18px">Update odometer</b><button class="btn small" onclick="closeM('odoModal')">Close</button></div>
     <p class="muted">Enter the reading from the instrument cluster. The Pi uses this to correct its own mileage count.</p>
     <label>Current odometer</label><input type="number" id="odoInput" inputmode="numeric">
-    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveOdo()">Save</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="busy(this, saveOdo)">Save</button></div>
   </div>
 </div>
 
@@ -448,6 +448,7 @@ function renderHistory(){
   $('histStats').innerHTML = `<div class="stat"><span class="muted">Total logged spend</span><b>$${spent.toLocaleString(undefined,{maximumFractionDigits:0})}</b></div>
     <div class="stat"><span class="muted">Records · DIY jobs</span><b>${es.length} · ${diy}</b></div>`;
   $('histList').innerHTML = es.length ? es.map(e=>`<div class="card hist">
+    ${!demo ? `<button class="btn small" style="float:right;margin-left:8px" onclick="deleteEntry('${esc(e.id)}')">Delete</button>` : ''}
     <div class="top"><b>${e.title?esc(e.title):(e.miles!=null?fmt(e.miles)+' mi':'Mileage unknown')}</b><span class="muted">${e.title&&e.miles!=null?fmt(e.miles)+' mi · ':''}${esc(e.date||'date unknown')}${e.cost!=null?' · $'+esc(e.cost):''}</span></div>
     <div>${e.title?'':(e.services||[]).map(id=>`<span class="tag">${esc(names[id]||id)}</span>`).join('')}</div>
     <div class="muted" style="margin-top:6px">${esc(e.who||'')}${e.estimated?' · <span class="verify">estimated</span>':''}</div>
@@ -518,6 +519,13 @@ function openLog(pre){
   $('logWho').value = 'DIY';
   openM('logModal');
 }
+let saving = false;
+async function busy(btn, fn){
+  if(saving) return;
+  saving = true; const label = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  try{ await fn(); } finally { saving = false; if(btn){ btn.disabled = false; btn.textContent = label; } }
+}
 async function saveLog(){
   const services = [...$('logChecks').querySelectorAll('input:checked')].map(i=>i.value);
   const miles = parseInt($('logMiles').value,10);
@@ -535,6 +543,14 @@ async function saveLog(){
     if(miles > odo()) await setOdo(miles, false);
     closeM('logModal'); toast(demo?'Logged (demo, not saved)':'Saved to GitHub'); render();
   }catch(e){ toast('Save failed: '+e.message); }
+}
+async function deleteEntry(id){
+  const e = (D.log?.entries||[]).find(x => x.id === id);
+  if(!e) return;
+  const label = e.title || (e.services||[]).map(serviceName).join(', ');
+  if(!confirm(`Delete this record?\n\n${label}\n${e.miles!=null?fmt(e.miles)+' mi · ':''}${e.date||''}\n\nIt stays in the repo's history on GitHub if you ever need it back.`)) return;
+  try{ await update('log', d => { d.entries = (d.entries||[]).filter(x => x.id !== id); }, `Delete log entry ${id}`); toast('Deleted'); render(); }
+  catch(err){ toast('Delete failed: '+err.message); }
 }
 function openOdo(){ $('odoInput').value = Math.round(odo()); openM('odoModal'); }
 async function setOdo(miles, doRender=true){
