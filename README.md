@@ -22,11 +22,10 @@ A web dashboard (hosted free on GitHub Pages) and a Raspberry Pi notifier for a 
 
 The token is stored only in that browser. If you lose a device, revoke the token on GitHub and make a new one.
 
-## Claude features (receipt reading + Ask your truck)
+## Ask your truck (optional Claude answers)
 
-- **Receipt tab:** take a photo or pick a PDF and Claude fills in a log entry. You check and fix every field before anything saves. The receipt image is stored in the data repo's `receipts/` folder and linked from the History entry.
 - **Ask bar (Due tab):** typing shows matching records instantly, with no AI involved. Tap **Ask** and Claude answers from your own log, schedule and due list, and says so when the records don't have the answer.
-- **Setup:** create an API key at platform.claude.com, set a monthly spend limit there, then paste the key into Settings → Claude. A receipt or question costs a few cents or less.
+- **Setup:** create an API key at platform.claude.com, set a monthly spend limit there, then paste the key into Settings → Claude. Each question costs a fraction of a cent to a few cents. Without a key, the Ask bar still works as a search box.
 - **How it works:** this is a personal, bring-your-own-key design. The browser calls the Claude API directly (with the `anthropic-dangerous-direct-browser-access` header), and the key lives only in that browser's storage. That's fine for one person on their own devices. A multi-user version would put the key behind a small server (e.g. a Cloudflare Worker) instead.
 
 ## Pi notifier
@@ -49,3 +48,6 @@ python3 maintenance_notifier.py --simulate 40   # bench test popups and ding
 ## Editing the schedule
 
 `data/schedule.json` is the single source of truth for intervals, parts, fluids, torque specs and notes. Edit it on GitHub, and both the dashboard and the Pi pick up the change. Anything marked `"verify": true` should be confirmed against your owner's manual, factory service manual, or a VIN parts lookup.
+
+
+A receipt-upload page (photo → Claude → review → save) was built and then taken out until an API key is set up. It's in the commit history and can be restored.

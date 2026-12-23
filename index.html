@@ -94,9 +94,6 @@
   .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
   .seg button{background:none;border:0;border-radius:8px;padding:6px 10px;font-size:13px;color:var(--muted)}
   .seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
-  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-  .thumbs img,.thumbs .pdf{width:84px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:12px}
-  .review{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
   nav button{font-size:12px}
@@ -139,18 +136,6 @@
     <div id="costBody"></div>
   </section>
 
-  <section id="tab-receipt" class="hidden">
-    <h3>Add a receipt</h3>
-    <p class="muted" style="margin-top:0">Take a photo or pick a PDF. Claude reads it and fills in a log entry, and nothing is saved until you check it and tap Save.</p>
-    <div class="row">
-      <label class="btn primary" style="margin:0;color:#1a1405">Choose photo / PDF<input id="rcptFile" type="file" accept="image/*,application/pdf" multiple hidden onchange="pickReceipts(this.files)"></label>
-      <button class="btn" id="rcptRead" onclick="readReceipts()" disabled>Read with Claude</button>
-    </div>
-    <div class="thumbs" id="rcptThumbs"></div>
-    <div id="rcptStatus" class="muted"></div>
-    <div id="rcptReview"></div>
-  </section>
-
   <section id="tab-parts" class="hidden">
     <h3>Parts for services due in the next 1,000 mi</h3>
     <div id="shopList"></div>
@@ -175,12 +160,12 @@
       <button class="btn primary" onclick="saveCfg()">Save & connect</button>
       <button class="btn" onclick="clearCfg()">Disconnect this device</button>
     </div>
-    <h3>Claude (receipt reading + Ask your truck)</h3>
+    <h3>Claude (optional, for Ask answers)</h3>
     <p class="muted" style="margin-top:0">Uses your own Claude API key, saved on this device only. Anyone with access to this browser could read it, so set a monthly spend limit in the Claude Console.</p>
     <label>Claude API key</label><input id="cfgAiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
     <label>Model</label>
     <select id="cfgAiModel">
-      <option value="claude-sonnet-5-6">Claude Sonnet 5.6 (best for receipts)</option>
+      <option value="claude-sonnet-5-6">Claude Sonnet 5.6 (best answers)</option>
       <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheaper, faster)</option>
     </select>
     <div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveAi()">Save Claude settings</button></div>
@@ -204,7 +189,6 @@
   <button data-tab="due" class="on" onclick="tab('due')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Due</button>
   <button data-tab="history" onclick="tab('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
   <button data-tab="costs" onclick="tab('costs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Costs</button>
-  <button data-tab="receipt" onclick="tab('receipt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Receipt</button>
   <button data-tab="parts" onclick="tab('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Parts</button>
   <button data-tab="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
@@ -470,7 +454,6 @@ function renderHistory(){
     ${(e.parts||[]).length?`<div style="margin-top:4px;font-size:13px">${e.parts.map(esc).join('<br>')}</div>`:''}
     ${e.notes?`<div class="muted" style="margin-top:6px;font-size:13px">${esc(e.notes)}</div>`:''}
     ${e.source?`<div class="muted" style="margin-top:4px;font-size:12px">Source: ${esc(e.source)}</div>`:''}
-    ${(e.receipts||[]).length && !demo ? `<div class="links">${e.receipts.map((p,i)=>`<a href="#" onclick="viewReceipt('${esc(p)}');return false">View receipt${e.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}
   </div>`).join('') : '<p class="muted">No records yet.</p>';
 }
 
@@ -565,7 +548,7 @@ async function saveOdo(){
 }
 
 function tab(name){
-  ['due','history','costs','receipt','parts','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
+  ['due','history','costs','parts','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
   window.scrollTo(0,0);
 }
@@ -652,7 +635,8 @@ function renderCosts(){
   }
   const total = es.reduce((t,e) => t + (+e.cost), 0);
   const withMiles = (D.log?.entries||[]).filter(e => e.miles != null && (costScope==='all' || (e.date && e.date >= owned)));
-  const startMiles = withMiles.length ? Math.min(...withMiles.map(e=>e.miles)) : odo();
+  const ownedMiles = (D.vehicle||{}).owned_since_miles;
+  const startMiles = (costScope==='mine' && ownedMiles) ? ownedMiles : (withMiles.length ? Math.min(...withMiles.map(e=>e.miles)) : odo());
   const span = Math.max(1, odo() - startMiles);
   const byCat = {}; es.forEach(e => { const c = costCategory(e); byCat[c] = (byCat[c]||0) + (+e.cost); });
   const routine = total - (byCat['Repairs']||0);
@@ -675,121 +659,6 @@ function renderCosts(){
     <p class="muted" style="font-size:12px">Only receipts with a cost are counted. Gaps in the paper trail (like owner-done oil changes) mean real spending was higher.</p>`;
 }
 
-// ================= Receipt upload =================
-let rcptFiles = [];   // {name, mime, b64, preview}
-async function shrinkImage(file){
-  const url = URL.createObjectURL(file);
-  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(url);
-  const dataUrl = c.toDataURL('image/jpeg', 0.82);
-  return { mime:'image/jpeg', b64:dataUrl.split(',')[1], preview:dataUrl };
-}
-const fileToB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-async function pickReceipts(list){
-  rcptFiles = []; $('rcptReview').innerHTML = ''; $('rcptStatus').textContent = '';
-  for(const f of list){
-    try{
-      if(f.type === 'application/pdf'){
-        if(f.size > 20e6){ toast(f.name+' is over 20 MB'); continue; }
-        rcptFiles.push({ name:f.name, mime:'application/pdf', b64: await fileToB64(f) });
-      } else rcptFiles.push({ name:f.name, ...(await shrinkImage(f)) });
-    }catch(e){ toast('Could not read '+f.name); }
-  }
-  $('rcptThumbs').innerHTML = rcptFiles.map(f => f.preview ? `<img src="${f.preview}" alt="">` : `<div class="pdf">PDF</div>`).join('');
-  $('rcptRead').disabled = !rcptFiles.length;
-}
-function parseJSON(txt){
-  const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/); const s = (m ? m[1] : txt);
-  return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}')+1));
-}
-async function readReceipts(){
-  if(!rcptFiles.length) return;
-  $('rcptRead').disabled = true;
-  $('rcptStatus').innerHTML = '<span class="spin"></span>Claude is reading the receipt…';
-  const services = (D.schedule?.services||[]).map(s => `${s.id}: ${s.name}`).join('\n');
-  const system = `You turn vehicle service receipts into structured log entries for the owner's maintenance tracker. Return ONLY a JSON object, no prose:
-{"entries":[{"date":"YYYY-MM-DD or null","miles":integer or null,"services":[service ids],"title":"short label, only for repairs/purchases that don't match a service id, else omit","who":"shop name, city (or 'Parts from <store>')","cost":number or null,"parts":["part number + description", ...],"notes":"anything useful: measurements, recommendations, declined work","tread_32":integer or omit}],
- "warnings":["anything unclear, unreadable, or that looks wrong"]}
-Rules:
-- Use ONLY these service ids, and only for work actually performed (not recommended or declined):
-${services}
-- One entry per visit/invoice. Multi-page invoices are one entry. A parts-only purchase gets services [] and a title.
-- miles = odometer reading on the receipt (mileage in, or a handwritten odometer). Never guess; use null if not shown.
-- cost = the invoice grand total including tax.
-- Do NOT include personal information: no customer names, addresses, phone numbers, emails, license plates, or card numbers.
-- The truck's current odometer is ${odo()}; flag in warnings any mileage that doesn't fit.`;
-  const content = rcptFiles.map(f => f.mime === 'application/pdf'
-      ? { type:'document', source:{ type:'base64', media_type:'application/pdf', data:f.b64 } }
-      : { type:'image', source:{ type:'base64', media_type:f.mime, data:f.b64 } });
-  content.push({ type:'text', text:'Extract the log entries from these receipt pages.' });
-  try{
-    const out = parseJSON(await claude(content, system, 4000));
-    renderReview(out);
-    $('rcptStatus').textContent = 'Check everything below, fix anything wrong, then save.';
-  }catch(e){ $('rcptStatus').innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
-  $('rcptRead').disabled = false;
-}
-let reviewEntries = [];
-function renderReview(out){
-  reviewEntries = (out.entries || []);
-  const svc = D.schedule?.services || [];
-  $('rcptReview').innerHTML = (out.warnings||[]).map(w => `<div class="banner">${esc(w)}</div>`).join('') + reviewEntries.map((e,i) => `
-    <div class="review" id="rv-${i}">
-      <b>Entry ${i+1}</b>
-      <label>Label (only for repairs / parts purchases)</label><input data-f="title" value="${esc(e.title||'')}">
-      <div class="grid2"><div><label>Date</label><input type="date" data-f="date" value="${esc(e.date||'')}"></div><div><label>Odometer</label><input type="number" data-f="miles" value="${e.miles ?? ''}"></div></div>
-      <div class="grid2"><div><label>Cost ($)</label><input type="number" step="0.01" data-f="cost" value="${e.cost ?? ''}"></div><div><label>Tread (/32)</label><input type="number" data-f="tread_32" value="${e.tread_32 ?? ''}"></div></div>
-      <label>Shop / store</label><input data-f="who" value="${esc(e.who||'')}">
-      <label>Services done</label>
-      <div class="checks">${svc.map(s => `<label><input type="checkbox" value="${esc(s.id)}" ${(e.services||[]).includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')}</div>
-      <label>Parts (one per line)</label><textarea data-f="parts">${esc((e.parts||[]).join('\n'))}</textarea>
-      <label>Notes</label><textarea data-f="notes">${esc(e.notes||'')}</textarea>
-    </div>`).join('') + (reviewEntries.length ? `<div class="row"><button class="btn primary" onclick="saveReview()">Save ${reviewEntries.length>1?'all '+reviewEntries.length+' entries':'entry'}</button><button class="btn" onclick="pickReceipts([])">Discard</button></div>` : '<p class="muted">No entries found.</p>');
-}
-async function ghPutRaw(path, b64, message){
-  const r = await fetch(api(path), { method:'PUT', headers:{ ...hdrs(), 'Content-Type':'application/json' }, body: JSON.stringify({ message, content:b64, branch:cfg.branch||'main' }) });
-  if(!r.ok) throw new Error(`${path}: GitHub ${r.status}`);
-}
-async function saveReview(){
-  const stamp = Date.now().toString(36);
-  const entries = reviewEntries.map((_,i) => {
-    const el = $('rv-'+i), g = f => el.querySelector(`[data-f="${f}"]`).value.trim();
-    const e = { id:'r'+stamp+i, date:g('date')||null, miles:g('miles')?parseInt(g('miles'),10):null,
-      services:[...el.querySelectorAll('.checks input:checked')].map(x=>x.value), cost:g('cost')?+g('cost'):null,
-      who:g('who'), parts:g('parts').split('\n').map(s=>s.trim()).filter(Boolean), notes:g('notes') };
-    if(g('title')) e.title = g('title');
-    if(g('tread_32')) e.tread_32 = +g('tread_32');
-    return e;
-  });
-  $('rcptStatus').innerHTML = '<span class="spin"></span>Saving…';
-  try{
-    const paths = [];
-    if(!demo){
-      for(const [i,f] of rcptFiles.entries()){
-        const ext = f.mime === 'application/pdf' ? 'pdf' : 'jpg';
-        const path = `receipts/${entries[0].date || new Date().toISOString().slice(0,10)}-${stamp}-${i+1}.${ext}`;
-        await ghPutRaw(path, f.b64, `Add receipt ${path}`); paths.push(path);
-      }
-    }
-    entries.forEach(e => { e.receipts = paths; e.source = 'Receipt upload (read by Claude, checked by me)'; });
-    await update('log', d => { (d.entries ||= []).push(...entries); }, `Log ${entries.length} entr${entries.length>1?'ies':'y'} from receipt`);
-    const maxMiles = Math.max(...entries.map(e=>e.miles||0));
-    if(maxMiles > odo()) await setOdo(maxMiles, false);
-    rcptFiles = []; reviewEntries = []; $('rcptThumbs').innerHTML = ''; $('rcptReview').innerHTML = ''; $('rcptRead').disabled = true;
-    $('rcptStatus').textContent = demo ? 'Saved (demo, not stored).' : 'Saved to GitHub with the receipt image.';
-    render();
-  }catch(e){ $('rcptStatus').innerHTML = `<span style="color:var(--red)">Save failed: ${esc(e.message)}</span>`; }
-}
-async function viewReceipt(path){
-  try{
-    const r = await fetch(api(path)+'?ref='+encodeURIComponent(cfg.branch||'main'), { headers:{ ...hdrs(), Accept:'application/vnd.github.raw' } });
-    if(!r.ok) throw new Error('GitHub '+r.status);
-    window.open(URL.createObjectURL(await r.blob()), '_blank');
-  }catch(e){ toast('Could not open receipt: '+e.message); }
-}
 
 load();
 </script>
