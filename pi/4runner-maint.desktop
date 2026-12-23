@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=4Runner maintenance notifier
+Exec=/usr/bin/python3 /home/pi/4runner-dashboard/pi/maintenance_notifier.py
+X-GNOME-Autostart-enabled=true

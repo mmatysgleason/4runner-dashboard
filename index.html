@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>4Runner Maintenance</title>
+<style>
+  :root{
+    --bg:#14130f; --panel:#1d1c17; --panel2:#262520; --line:#34322b;
+    --text:#ece8dc; --muted:#a39e8f; --accent:#d9a441;
+    --red:#e5604d; --orange:#e98a3a; --yellow:#e2c044; --green:#7fb069; --blue:#6aa3c8; --grey:#6d6a60;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  a{color:var(--accent)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  header{padding:18px 16px 6px;max-width:860px;margin:0 auto}
+  .eyebrow{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .odo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .odo b{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .odo span{color:var(--muted)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+  .btn.primary{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:600}
+  .btn.small{padding:6px 10px;font-size:13px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px}
+  .chip i{font-style:normal;font-weight:700;margin-right:4px}
+  .banner{background:#2b2615;border:1px solid #5a4b1d;color:#f1dca0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+  .banner.err{background:#2e1814;border-color:#6b2e24;color:#f3b9ad}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
+  .card-h{display:flex;gap:12px;align-items:center;padding:13px 14px;width:100%;background:none;border:0;text-align:left}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .card-h .t{flex:1;min-width:0}
+  .card-h .n{font-weight:600}
+  .card-h .s{color:var(--muted);font-size:13px}
+  .pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .bar{height:4px;background:var(--panel2);margin:0 14px 12px;border-radius:2px;overflow:hidden}
+  .bar>div{height:100%}
+  .detail{border-top:1px solid var(--line);padding:12px 14px 14px;display:none;font-size:14px}
+  .card.open .detail{display:block}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;margin:4px 0 10px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0}
+  h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+  .part{background:var(--panel2);border-radius:10px;padding:9px 11px;margin:6px 0}
+  .part .pn{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .links a{font-size:12px;background:#2f2d26;border-radius:8px;padding:4px 8px;text-decoration:none}
+  .verify{color:var(--yellow);font-size:12px;margin-left:6px}
+  .muted{color:var(--muted)}
+  .hist{padding:12px 14px}
+  .hist .top{display:flex;justify-content:space-between;gap:10px}
+  .tag{display:inline-block;background:var(--panel2);border-radius:6px;padding:2px 7px;margin:3px 4px 0 0;font-size:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#111;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav button{flex:1;max-width:200px;background:none;border:0;padding:11px 0 13px;color:var(--muted);font-size:13px}
+  nav button.on{color:var(--accent);font-weight:600}
+  nav svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.on{display:flex}
+  .sheet{background:var(--panel);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  textarea{min-height:70px}
+  .checks{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .checks label{display:flex;gap:8px;align-items:center;color:var(--text);margin:6px 0;font-size:14px}
+  .checks input{width:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .stat b{display:block;font-size:24px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 14px;border-radius:10px;display:none;z-index:20}
+  .hidden{display:none}
+
+  .ask{display:flex;gap:8px;margin:14px 0 4px}
+  .ask input{flex:1}
+  .answer{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;margin:8px 0;white-space:pre-wrap;font-size:14px}
+  .hit{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:14px}
+  .hit small{color:var(--muted)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .barrow{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+  .barrow .track{height:14px;position:relative}
+  .barrow .fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+  .barrow .v{text-align:right;font-variant-numeric:tabular-nums}
+  .barrow:hover .fill{filter:brightness(1.15)}
+  table.t{width:100%;border-collapse:collapse;font-size:13px}
+  table.t td,table.t th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{background:none;border:0;border-radius:8px;padding:6px 10px;font-size:13px;color:var(--muted)}
+  .seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .thumbs img,.thumbs .pdf{width:84px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:12px}
+  .review{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  nav button{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow" id="vehName">2004 Toyota 4Runner · 4.0L V6 · 4WD</div>
+  <div class="odo"><b id="odoVal">—</b><span>mi</span><span id="odoMeta" class="muted"></span></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" onclick="openOdo()">Update odometer</button>
+    <button class="btn primary" onclick="openLog()">Log service</button>
+  </div>
+  <div id="banners"></div>
+</header>
+
+<main class="wrap">
+  <section id="tab-due">
+    <form class="ask" onsubmit="askTruck();return false">
+      <input id="askInput" type="search" placeholder="Ask your truck… e.g. when were the diffs last done?" autocomplete="off" oninput="localSearch(this.value)">
+      <button class="btn primary" type="submit">Ask</button>
+    </form>
+    <div id="askOut"></div>
+    <div class="chips" id="chips"></div>
+    <div id="dueList"></div>
+  </section>
+
+  <section id="tab-history" class="hidden">
+    <div class="grid2" id="histStats"></div>
+    <div id="histList"></div>
+  </section>
+
+  <section id="tab-costs" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <div class="seg" id="costScope">
+        <button class="on" data-s="all" onclick="setScope('all')">All records</button>
+        <button data-s="mine" onclick="setScope('mine')">Since I bought it</button>
+      </div>
+    </div>
+    <div id="costBody"></div>
+  </section>
+
+  <section id="tab-receipt" class="hidden">
+    <h3>Add a receipt</h3>
+    <p class="muted" style="margin-top:0">Take a photo or pick a PDF. Claude reads it and fills in a log entry, and nothing is saved until you check it and tap Save.</p>
+    <div class="row">
+      <label class="btn primary" style="margin:0;color:#1a1405">Choose photo / PDF<input id="rcptFile" type="file" accept="image/*,application/pdf" multiple hidden onchange="pickReceipts(this.files)"></label>
+      <button class="btn" id="rcptRead" onclick="readReceipts()" disabled>Read with Claude</button>
+    </div>
+    <div class="thumbs" id="rcptThumbs"></div>
+    <div id="rcptStatus" class="muted"></div>
+    <div id="rcptReview"></div>
+  </section>
+
+  <section id="tab-parts" class="hidden">
+    <h3>Parts for services due in the next 1,000 mi</h3>
+    <div id="shopList"></div>
+    <h3>Stores near me</h3>
+    <p class="muted" style="margin-top:0">Opens a map of each chain near your current location. Use the part-number links on each part to check stock at that store's site.</p>
+    <div class="row">
+      <button class="btn primary" onclick="findStores()">Find stores near me</button>
+      <input id="zip" placeholder="or ZIP code" style="max-width:140px" inputmode="numeric">
+      <button class="btn" onclick="findStores(true)">Go</button>
+    </div>
+    <div id="storeLinks" class="links" style="margin-top:10px"></div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <h3>GitHub data repo</h3>
+    <p class="muted" style="margin-top:0">Your data lives in a <b>private</b> repo. This page reads and writes it with a fine-grained token that only has access to that one repo. The token is saved on this device only.</p>
+    <label>Owner (your GitHub username)</label><input id="cfgOwner" autocomplete="off">
+    <label>Data repo name</label><input id="cfgRepo" placeholder="4runner-data" autocomplete="off">
+    <label>Branch</label><input id="cfgBranch" placeholder="main" autocomplete="off">
+    <label>Fine-grained token (Contents: read & write)</label><input id="cfgToken" type="password" autocomplete="off">
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" onclick="saveCfg()">Save & connect</button>
+      <button class="btn" onclick="clearCfg()">Disconnect this device</button>
+    </div>
+    <h3>Claude (receipt reading + Ask your truck)</h3>
+    <p class="muted" style="margin-top:0">Uses your own Claude API key, saved on this device only. Anyone with access to this browser could read it, so set a monthly spend limit in the Claude Console.</p>
+    <label>Claude API key</label><input id="cfgAiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+    <label>Model</label>
+    <select id="cfgAiModel">
+      <option value="claude-sonnet-5-6">Claude Sonnet 5.6 (best for receipts)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheaper, faster)</option>
+    </select>
+    <div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveAi()">Save Claude settings</button></div>
+    <h3>Ownership</h3>
+    <label>I've owned the truck since</label><input id="cfgOwned" type="date">
+    <div class="row" style="margin-top:12px"><button class="btn small" onclick="saveOwned()">Save</button></div>
+    <h3>Recalls (NHTSA)</h3>
+    <div id="recalls" class="muted">Tap to check open recall campaigns for the 2004 4Runner.</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn small" onclick="loadRecalls()">Check recalls</button>
+      <a class="btn small" style="text-decoration:none" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Check by VIN on nhtsa.gov</a>
+    </div>
+    <h3>Mileage correction</h3>
+    <div id="tireInfo" class="muted"></div>
+    <h3>Backup</h3>
+    <button class="btn small" onclick="exportData()">Download all data (JSON)</button>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="due" class="on" onclick="tab('due')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Due</button>
+  <button data-tab="history" onclick="tab('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-tab="costs" onclick="tab('costs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Costs</button>
+  <button data-tab="receipt" onclick="tab('receipt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Receipt</button>
+  <button data-tab="parts" onclick="tab('parts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Parts</button>
+  <button data-tab="settings" onclick="tab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<!-- Log service -->
+<div class="modal" id="logModal" onclick="if(event.target===this)closeM('logModal')">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><b style="font-size:18px">Log service</b><button class="btn small" onclick="closeM('logModal')">Close</button></div>
+    <label>What was done</label>
+    <div class="checks" id="logChecks"></div>
+    <div class="grid2">
+      <div><label>Date</label><input type="date" id="logDate"></div>
+      <div><label>Odometer</label><input type="number" id="logMiles" inputmode="numeric"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Cost ($)</label><input type="number" id="logCost" inputmode="decimal" step="0.01"></div>
+      <div><label>Done by</label><input id="logWho" placeholder="DIY"></div>
+    </div>
+    <label>Tread depth, if measured (32nds, lowest tire)</label>
+    <input type="number" id="logTread" inputmode="numeric" min="0" max="20" placeholder="e.g. 6">
+    <label>Parts used (one per line, e.g. "90915-YZZD3 oil filter")</label>
+    <textarea id="logParts"></textarea>
+    <label>Notes (fluid brand, tread depth, pad thickness…)</label>
+    <textarea id="logNotes"></textarea>
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveLog()">Save</button></div>
+  </div>
+</div>
+
+<!-- Odometer -->
+<div class="modal" id="odoModal" onclick="if(event.target===this)closeM('odoModal')">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><b style="font-size:18px">Update odometer</b><button class="btn small" onclick="closeM('odoModal')">Close</button></div>
+    <p class="muted">Enter the reading from the instrument cluster. The Pi uses this to correct its own mileage count.</p>
+    <label>Current odometer</label><input type="number" id="odoInput" inputmode="numeric">
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveOdo()">Save</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="demo-data" type="application/json">{"vehicle": {"year": 2004, "make": "Toyota", "model": "4Runner", "engine": "4.0L V6 (1GR-FE)", "drivetrain": "4WD", "nickname": "Sample 4Runner", "tires": {"stock": "265/65R17", "current": "265/70R17", "note": "Sample data."}, "tire_factor": 1.034, "owned_since": "2024-01-15", "owned_since_miles": 141000}, "schedule": {"_about": "Service schedule for a 2004 Toyota 4Runner 4.0L V6 (1GR-FE), 4WD, lifted, with a roof box. Uses Toyota's 'special operating conditions' intervals (dirt roads, car-top carrier) where they apply. Items marked verify:true should be confirmed against your owner's manual, a VIN parts lookup, or the factory service manual before you buy or torque anything. Edit freely: the dashboard and the Pi both read this file.", "thresholds_miles": [1000, 500, 100, 20], "thresholds_days": [30, 14, 3], "services": [{"id": "oil", "name": "Engine oil & filter", "category": "Engine", "action": "replace", "interval_miles": 5000, "interval_months": 6, "why": "Toyota's 2004 schedule is 5,000 mi / 6 months. Keep to it on 5W-30, especially at this mileage.", "fluid": {"type": "SAE 5W-30 (API SL or newer)", "qty": "5.5 qt with filter"}, "parts": [{"name": "Oil filter", "oem": "90915-YZZD3", "alt": "WIX 51348, Mobil 1 M1-110A"}, {"name": "Drain plug gasket", "oem": "90430-12031", "alt": "", "verify": true}], "torque": [{"what": "Oil drain plug", "spec": "30 ft-lb (40 N·m)", "verify": true}], "tools": ["14 mm socket", "Oil filter wrench / cap wrench", "Drain pan", "Funnel", "Torque wrench"], "difficulty": 1, "minutes": 30, "notes": "Check the level on the dipstick after a 1-minute run and recheck once cooled. Write the mileage on the filter with a paint marker."}, {"id": "tire_rotation", "name": "Tire rotation", "category": "Tires & brakes", "action": "service", "interval_miles": 5000, "interval_months": 6, "why": "Same 5,000 mi interval as oil, so do them together. Larger 265/70R17s wear faster if left too long.", "parts": [], "torque": [{"what": "Lug nuts", "spec": "83 ft-lb (112 N·m)", "verify": true}], "tools": ["Floor jack", "Jack stands", "21 mm socket", "Torque wrench", "Tread depth gauge"], "difficulty": 1, "minutes": 40, "notes": "If the spare matches, do a 5-tire rotation. Log tread depth each time so the tire estimate stays accurate."}, {"id": "tires", "name": "Tire replacement (based on tread)", "category": "Tires & brakes", "action": "replace", "interval_miles": null, "interval_months": 72, "tread_based": true, "replace_at_32": 4, "default_miles_per_32": 5000, "why": "Estimated from your tread readings. Legal minimum is 2/32, but snow and ice grip drops off well before that, so this plans for replacement at 4/32. Until there are two readings on the same set of tires, it assumes all-terrains lose about 1/32 every 5,000 mi. Log tread depth at every rotation to sharpen the estimate. The 72-month limit is because rubber ages out even with tread left.", "parts": [{"name": "Tires (x4 or x5 with spare)", "oem": "265/70R17 (current size)", "alt": ""}], "torque": [{"what": "Lug nuts", "spec": "83 ft-lb (112 N·m)", "verify": true}], "tools": ["Tread depth gauge"], "difficulty": 1, "minutes": 60, "notes": "When you get new tires, log 'Tire replacement' with the new tread depth so the estimate restarts."}, {"id": "propshaft_grease", "name": "Grease driveshafts (U-joints & slip yokes)", "category": "Driveline", "action": "service", "interval_miles": 5000, "interval_months": 6, "why": "Toyota lists propeller-shaft lubrication for 4WD trucks driven on dirt roads. Lifts add driveline angle.", "fluid": {"type": "NLGI #2 lithium chassis grease", "qty": "Until fresh grease purges"}, "parts": [], "torque": [], "tools": ["Grease gun", "Rag", "Needle tip for tight zerks"], "difficulty": 1, "minutes": 20, "notes": "Front and rear shafts. Do it at every oil change."}, {"id": "front_end_inspect", "name": "Front-end inspection (ball joints, CV boots, tie rods)", "category": "Suspension & steering", "action": "inspect", "interval_miles": 5000, "interval_months": 6, "why": "Toyota's dirt-road schedule: inspect ball joints, dust covers, drive shaft boots, steering linkage. A 2.5\" lift puts the CV axles at steeper angles.", "parts": [], "torque": [], "tools": ["Flashlight", "Pry bar", "Jack stands"], "difficulty": 1, "minutes": 20, "notes": "Look for torn/greasy CV boots, play in the upper/lower ball joints and tie rod ends, leaking shocks/struts."}, {"id": "brake_inspect", "name": "Brake inspection (pads, rotors, lines)", "category": "Tires & brakes", "action": "inspect", "interval_miles": 5000, "interval_months": 6, "why": "Toyota schedule: visually inspect brake linings and pads every 5,000 mi. Replace by measurement, not mileage.", "parts": [], "torque": [], "tools": ["Flashlight", "Pad gauge or ruler"], "difficulty": 1, "minutes": 15, "notes": "Record pad thickness in the notes (mm). Replace below ~3 mm."}, {"id": "fluid_check", "name": "Fluid levels & leak check", "category": "General", "action": "inspect", "interval_miles": 5000, "interval_months": 6, "why": "Quick check of coolant, brake, power steering and washer fluid, plus a look underneath for leaks.", "parts": [], "torque": [], "tools": ["Flashlight", "Rag"], "difficulty": 1, "minutes": 10, "notes": ""}, {"id": "engine_air_filter", "name": "Engine air filter", "category": "Engine", "action": "replace", "interval_miles": 30000, "interval_months": 36, "why": "Replace at 30,000 mi. Toyota's dirt-road schedule adds an inspection every 5,000, so pull it and look after dusty trips.", "parts": [{"name": "Engine air filter", "oem": "17801-0P010", "alt": "Toyota OEM (verify fitment)", "verify": true}], "torque": [], "tools": ["None (clips)"], "difficulty": 1, "minutes": 5, "notes": ""}, {"id": "cabin_air_filter", "name": "Cabin air filter", "category": "Interior", "action": "replace", "interval_miles": 15000, "interval_months": 12, "why": "Located behind the glove box. Dusty roads clog it fast.", "parts": [{"name": "Cabin air filter", "oem": "87139-47010-83", "alt": "Toyota OEM (verify fitment)", "verify": true}], "torque": [], "tools": ["None"], "difficulty": 1, "minutes": 10, "notes": ""}, {"id": "front_diff", "name": "Front differential oil", "category": "Driveline", "action": "replace", "interval_miles": 15000, "interval_months": 24, "why": "Toyota calls for replacing it under 'towing, car-top carrier, or heavy loading', and your roof box counts. Also check after any deep water crossing (milky = water got in).", "fluid": {"type": "75W-90 GL-5 gear oil", "qty": "Check FSM", "verify": true}, "parts": [], "torque": [{"what": "Fill & drain plugs", "spec": "Check FSM", "verify": true}], "tools": ["Socket for fill/drain plugs", "Fluid pump", "Drain pan", "Torque wrench"], "difficulty": 2, "minutes": 30, "notes": "Always break the FILL plug loose first. If it won't come out, don't drain."}, {"id": "rear_diff", "name": "Rear differential oil", "category": "Driveline", "action": "replace", "interval_miles": 15000, "interval_months": 24, "why": "Same special-conditions rule as the front diff. Check after water crossings.", "fluid": {"type": "75W-90 GL-5 gear oil (LSD-rated if equipped)", "qty": "Check FSM", "verify": true}, "parts": [], "torque": [{"what": "Fill & drain plugs", "spec": "Check FSM", "verify": true}], "tools": ["Fluid pump", "Drain pan", "Torque wrench"], "difficulty": 2, "minutes": 30, "notes": "Fill plug first."}, {"id": "transfer_case", "name": "Transfer case oil", "category": "Driveline", "action": "replace", "interval_miles": 15000, "interval_months": 24, "why": "Included in Toyota's towing / car-top carrier special schedule for 4WD.", "fluid": {"type": "75W-90 GL-5 (confirm in FSM)", "qty": "Check FSM", "verify": true}, "parts": [], "torque": [{"what": "Fill & drain plugs", "spec": "Check FSM", "verify": true}], "tools": ["Fluid pump", "Drain pan", "Torque wrench"], "difficulty": 2, "minutes": 30, "notes": "Fill plug first."}, {"id": "chassis_torque", "name": "Re-torque chassis, suspension & lift bolts", "category": "Suspension & steering", "action": "service", "interval_miles": 15000, "interval_months": 12, "why": "Toyota's special schedule says 'tighten nuts and bolts on chassis and body'. Lift hardware and roof rack mounts loosen on washboard roads.", "parts": [], "torque": [{"what": "Lift / suspension hardware", "spec": "Per lift kit instructions", "verify": true}], "tools": ["Torque wrench", "Socket set"], "difficulty": 2, "minutes": 45, "notes": "Include roof rack / crossbar and drawer system mounts."}, {"id": "atf", "name": "Automatic transmission fluid (drain & fill)", "category": "Driveline", "action": "replace", "interval_miles": 30000, "interval_months": 36, "why": "Toyota's car-top carrier / towing schedule includes replacing ATF. A drain-and-fill only swaps part of the fluid, so repeat it rather than doing a pressure flush on a high-mileage transmission.", "fluid": {"type": "Toyota ATF Type T-IV (confirm on dipstick/FSM)", "qty": "Drain & fill ≈ 4–5 qt (measure what comes out)", "verify": true}, "parts": [{"name": "Drain plug gasket", "oem": "Look up by VIN", "alt": "", "verify": true}], "torque": [{"what": "Drain plug", "spec": "Check FSM", "verify": true}], "tools": ["Drain pan", "Fluid pump / long funnel", "Torque wrench"], "difficulty": 2, "minutes": 45, "notes": "Measure what drains out and refill the same amount, then check level hot per FSM procedure."}, {"id": "brake_fluid", "name": "Brake fluid flush", "category": "Tires & brakes", "action": "replace", "interval_miles": 30000, "interval_months": 36, "why": "Brake fluid absorbs water over time. Mountain descents heat it up, so replacing it every 2–3 years is common practice.", "fluid": {"type": "DOT 3", "qty": "≈ 1 qt for a full bleed"}, "parts": [], "torque": [], "tools": ["Bleeder wrench", "Clear tube + bottle", "Helper or one-man bleeder"], "difficulty": 2, "minutes": 60, "notes": "Bleed order: farthest wheel from the master cylinder first."}, {"id": "power_steering", "name": "Power steering fluid", "category": "Suspension & steering", "action": "replace", "interval_miles": 60000, "interval_months": null, "why": "Toyota doesn't set an interval, but at this mileage a turkey-baster swap (pull fluid from the reservoir, refill, repeat) is cheap insurance.", "fluid": {"type": "Dexron-type ATF (check reservoir cap)", "qty": "About 1 qt for a few swaps", "verify": true}, "parts": [], "torque": [], "tools": ["Turkey baster or pump"], "difficulty": 1, "minutes": 20, "notes": "No record of this ever being done."}, {"id": "coolant", "name": "Engine coolant", "category": "Engine", "action": "replace", "interval_miles": 50000, "interval_months": 60, "why": "Use Toyota coolant and don't mix types. Check the color in the reservoir if the history is unknown.", "fluid": {"type": "Toyota coolant (check color in reservoir)", "qty": "Check FSM", "verify": true}, "parts": [], "torque": [], "tools": ["Drain pan", "Funnel", "Pliers"], "difficulty": 2, "minutes": 60, "notes": "Don't mix red and pink types. Never open a hot radiator."}, {"id": "spark_plugs", "name": "Spark plugs", "category": "Engine", "action": "replace", "interval_miles": 60000, "interval_months": null, "why": "Check which plugs are installed: standard plugs need replacing sooner than iridium. Set the interval to match.", "parts": [{"name": "Spark plugs (x6)", "oem": "90919-01235", "alt": "Toyota OEM (verify fitment)", "verify": true}], "torque": [{"what": "Spark plugs", "spec": "13 ft-lb (18 N·m)", "verify": true}], "tools": ["5/8\" spark plug socket", "Extensions", "Torque wrench", "Dielectric grease"], "difficulty": 3, "minutes": 120, "notes": "The rear plugs are tight on the 1GR. The intake plenum may need to come off for access on some years."}, {"id": "serpentine_belt", "name": "Serpentine belt (and tensioner/idler check)", "category": "Engine", "action": "replace", "interval_miles": 90000, "interval_months": null, "why": "The V6 has a timing chain, so this is the only belt. Replace at ~90k or sooner if it's cracked or squealing.", "parts": [{"name": "Drive belt", "oem": "Look up by VIN", "alt": "", "verify": true}], "torque": [], "tools": ["Long 1/2\" breaker bar or belt tool"], "difficulty": 2, "minutes": 30, "notes": "Take a photo of the belt routing first."}, {"id": "alignment", "name": "Wheel alignment check", "category": "Suspension & steering", "action": "inspect", "interval_miles": 12000, "interval_months": 12, "why": "Lifted IFS trucks drift out of alignment, and hard trail hits can knock it out. A shop job (or DIY string alignment).", "parts": [], "torque": [], "tools": [], "difficulty": 3, "minutes": 60, "notes": "Do it sooner after replacing any steering/suspension parts."}, {"id": "battery", "name": "Battery & terminals test", "category": "Electrical", "action": "inspect", "interval_miles": null, "interval_months": 12, "why": "Cold Colorado winters kill weak batteries. The Pi will also log battery voltage.", "parts": [], "torque": [], "tools": ["Multimeter or free store load test", "Terminal brush"], "difficulty": 1, "minutes": 15, "notes": "Resting voltage ~12.6 V when healthy. Most parts stores load-test batteries for free."}, {"id": "battery_replace", "name": "Battery replacement", "category": "Electrical", "action": "replace", "interval_miles": null, "interval_months": 60, "why": "Car batteries usually last 3–5 years, less in cold winters. The yearly test will tell you when it's getting weak.", "parts": [{"name": "Battery", "oem": "Costco (check the group size on the label)", "alt": ""}], "torque": [], "tools": ["10 mm wrench", "Terminal brush"], "difficulty": 1, "minutes": 20, "notes": "Costco batteries come with a free-replacement warranty period. Check your receipt for the exact terms and keep the receipt."}, {"id": "wipers", "name": "Wiper blades", "category": "General", "action": "replace", "interval_miles": null, "interval_months": 12, "why": "Swap before winter.", "parts": [{"name": "Wiper blades (driver + passenger + rear)", "oem": "Look up by vehicle", "alt": ""}], "torque": [], "tools": [], "difficulty": 1, "minutes": 10, "notes": ""}, {"id": "smog", "name": "Smog / emissions check", "category": "Registration", "action": "inspect", "interval_miles": null, "interval_months": 24, "why": "California requires one every 2 years at registration renewal. Change this if the truck is registered somewhere else.", "parts": [], "torque": [], "tools": [], "difficulty": 1, "minutes": 30, "notes": ""}]}, "odometer": {"miles": 168420, "updated": "2026-12-20T18:00:00Z", "source": "pi"}, "log": {"entries": [{"id": "s01", "date": "2024-02-10", "miles": 142300, "services": ["oil", "tire_rotation", "brake_inspect", "fluid_check"], "cost": 89.95, "who": "Corner Garage", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30"], "notes": "First service after buying it. Pads 8 mm front / 7 mm rear.", "tread_32": 9}, {"id": "s02", "date": "2024-05-18", "miles": 146900, "services": ["front_diff", "rear_diff", "transfer_case"], "cost": 74.2, "who": "DIY", "parts": ["3x 75W-90 GL-5 gear oil", "Crush washers"], "notes": "No record of these ever being done. Front diff fluid was dark but no metal on the magnet."}, {"id": "s03", "date": "2024-06-22", "miles": 147100, "services": ["spark_plugs"], "cost": 58.2, "who": "DIY", "parts": ["6x 90919-01235 spark plugs"], "notes": "Old plugs looked worn but even."}, {"id": "s04", "date": "2024-08-03", "miles": 147400, "services": ["oil", "tire_rotation", "propshaft_grease", "front_end_inspect"], "cost": 94.5, "who": "Corner Garage", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30 synthetic"], "notes": "Switched to synthetic. CV boots good.", "tread_32": 8}, {"id": "s05", "date": "2024-11-15", "miles": 152100, "services": ["brake_inspect"], "cost": 412.8, "who": "Summit Tire & Brake", "parts": ["Front pads (ceramic)", "2x front rotors"], "notes": "Front pads at 3 mm.", "title": "Front brake pads + rotors"}, {"id": "s06", "date": "2025-01-20", "miles": 152600, "services": ["oil", "tire_rotation", "propshaft_grease"], "cost": 52.4, "who": "DIY", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30 synthetic"], "notes": "", "tread_32": 7}, {"id": "s07", "date": "2025-03-08", "miles": 154900, "services": ["smog"], "cost": 49.99, "who": "Front Range Smog", "parts": [], "notes": "Passed."}, {"id": "s08", "date": "2025-04-26", "miles": 155800, "services": ["engine_air_filter", "cabin_air_filter"], "cost": 41.18, "who": "DIY", "parts": ["17801-0P010 engine air filter", "87139-47010-83 cabin filter"], "notes": "Engine filter was full of trail dust."}, {"id": "s09", "date": "2025-06-14", "miles": 157800, "services": ["oil", "fluid_check", "front_end_inspect"], "cost": 96.75, "who": "Corner Garage", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30 synthetic"], "notes": "Tires down to 5/32, shopping for new ones.", "tread_32": 5}, {"id": "s10", "date": "2025-07-02", "miles": 158300, "services": ["tires", "alignment", "tire_rotation"], "cost": 1184.6, "who": "Summit Tire & Brake", "parts": ["4x 265/70R17 all-terrain tires", "Mount, balance, alignment"], "notes": "New all-terrains.", "tread_32": 12}, {"id": "s11", "date": "2025-09-20", "miles": 160900, "services": ["brake_fluid"], "cost": 22.99, "who": "DIY", "parts": ["1 qt DOT 3"], "notes": "Fluid was dark amber; bled until clear."}, {"id": "s12", "date": "2025-10-11", "miles": 162800, "services": ["oil", "tire_rotation", "propshaft_grease", "front_diff", "rear_diff", "transfer_case"], "cost": 118.35, "who": "DIY", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30 synthetic", "3x 75W-90 GL-5"], "notes": "Did diffs and transfer case early after a deep water crossing; fluid was clean.", "tread_32": 11}, {"id": "s16", "date": "2026-08-15", "miles": 163700, "services": ["oil", "tire_rotation", "propshaft_grease", "front_end_inspect", "fluid_check", "brake_inspect"], "cost": 55.3, "who": "DIY", "parts": ["90915-YZZD3 oil filter", "5.5 qt 5W-30 synthetic"], "notes": "Pads 7 mm front / 5 mm rear.", "tread_32": 10}, {"id": "s17", "date": "2026-08-20", "miles": 163800, "services": ["chassis_torque"], "cost": 0, "who": "DIY", "parts": [], "notes": "Re-torqued lift and roof rack hardware after a washboard road trip."}, {"id": "s13", "date": "2026-01-05", "miles": 164500, "services": ["battery", "battery_replace"], "cost": 189.99, "who": "DIY", "parts": ["Group 24F battery"], "notes": "Old battery failed a load test at the parts store."}, {"id": "s18", "date": "2026-01-10", "miles": 164900, "services": ["alignment"], "cost": 119.99, "who": "Summit Tire & Brake", "parts": [], "notes": "Steering wheel was slightly off-center after a trail trip."}, {"id": "s14", "date": "2026-02-21", "miles": 165200, "services": ["atf"], "cost": 139.0, "who": "Corner Garage", "parts": ["4.5 qt Toyota T-IV ATF"], "notes": "Drain and fill, not a flush."}, {"id": "s15", "date": "2026-03-14", "miles": 166100, "services": [], "cost": 286.4, "who": "Summit Tire & Brake", "parts": ["Thermostat + gasket", "Upper radiator hose", "Toyota coolant"], "notes": "Temp gauge was reading low on highway drives.", "title": "Thermostat + upper radiator hose"}]}}</script>
+<script>
+"use strict";
+// ---------- storage helpers (localStorage can throw in some contexts) ----------
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+let cfg = store.get('rmx_cfg') || {};
+let D = { vehicle:null, schedule:null, log:null, odometer:null };
+let SHA = {};
+let demo = false;
+const FILES = { vehicle:'data/vehicle.json', schedule:'data/schedule.json', log:'data/service_log.json', odometer:'data/odometer.json' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null ? '—' : Math.round(n).toLocaleString();
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2600); }
+
+// ---------- GitHub contents API ----------
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c => c.charCodeAt(0)));
+function api(path){ return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`; }
+function hdrs(){ return { 'Authorization':'Bearer '+cfg.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }; }
+async function ghRead(path){
+  const r = await fetch(api(path)+'?ref='+encodeURIComponent(cfg.branch||'main')+'&t='+Date.now(), { headers: hdrs(), cache:'no-store' });
+  if(!r.ok) throw new Error(`${path}: GitHub ${r.status}`);
+  const j = await r.json();
+  return { data: JSON.parse(b64d(j.content)), sha: j.sha };
+}
+async function ghWrite(path, data, sha, message){
+  const body = { message, content: b64e(JSON.stringify(data, null, 2) + '\n'), branch: cfg.branch || 'main' };
+  if(sha) body.sha = sha;
+  const r = await fetch(api(path), { method:'PUT', headers: { ...hdrs(), 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  if(!r.ok){ const e = new Error(`${path}: GitHub ${r.status}`); e.status = r.status; throw e; }
+  return (await r.json()).content.sha;
+}
+// Read-modify-write with one retry if someone else (e.g. the Pi) changed the file meanwhile.
+async function update(key, mutate, message){
+  if(demo){ mutate(D[key]); return; }
+  for(let attempt=0; attempt<2; attempt++){
+    const { data, sha } = await ghRead(FILES[key]);
+    mutate(data);
+    try{ SHA[key] = await ghWrite(FILES[key], data, sha, message); D[key] = data; return; }
+    catch(e){ if(!(e.status===409 || e.status===422) || attempt===1) throw e; }
+  }
+}
+
+// ---------- load ----------
+async function load(){
+  $('banners').innerHTML = '';
+  if(!(cfg.owner && cfg.repo && cfg.token)){
+    demo = true;
+    D = JSON.parse($('demo-data').textContent);
+    banner('Sample data: these are made-up records that show how the dashboard works. Owner? Connect your data repo in <a href="#" onclick="tab(\'settings\');return false">Settings</a>. Changes made in sample mode aren\'t saved.');
+  } else {
+    demo = false;
+    try{
+      const res = await Promise.all(Object.entries(FILES).map(async ([k,p]) => [k, await ghRead(p)]));
+      res.forEach(([k,v]) => { D[k] = v.data; SHA[k] = v.sha; });
+      store.set('rmx_cache', D);
+    }catch(e){
+      const cached = store.get('rmx_cache');
+      if(cached){ D = cached; banner('Offline or GitHub error, showing the last saved copy. ('+esc(e.message)+')', true); }
+      else { D = JSON.parse($('demo-data').textContent); demo = true; banner('Could not reach your data repo: '+esc(e.message)+'. Check Settings.', true); }
+    }
+  }
+  render();
+}
+function banner(html, err){ $('banners').insertAdjacentHTML('beforeend', `<div class="banner ${err?'err':''}">${html}</div>`); }
+
+// ---------- due calculations (mirrored in pi/maintenance_notifier.py) ----------
+const odo = () => D.odometer?.miles ?? 0;
+function lastDone(id){
+  const es = (D.log?.entries || []).filter(e => (e.services||[]).includes(id));
+  es.sort((a,b) => (b.miles||0) - (a.miles||0) || String(b.date||'').localeCompare(String(a.date||'')));
+  return es[0] || null;
+}
+function addMonths(dateStr, m){ const d = new Date(dateStr+'T12:00:00'); d.setMonth(d.getMonth()+m); return d; }
+function treadBase(s){
+  const es = D.log?.entries || [];
+  const installs = es.filter(e => (e.services||[]).includes(s.id) && e.miles != null).sort((a,b) => b.miles - a.miles);
+  const since = installs[0] ? installs[0].miles : -1;
+  const rd = es.filter(e => e.tread_32 != null && e.miles != null && e.miles >= since).sort((a,b) => a.miles - b.miles);
+  const out = { s, last: installs[0] || null, milesLeft:null, dueMiles:null, daysLeft:null, dueDate:null, tread:null, rate:null, measured:false };
+  if(installs[0]?.date && s.interval_months){ out.dueDate = addMonths(installs[0].date, s.interval_months); out.daysLeft = Math.floor((out.dueDate - new Date())/864e5); }
+  if(rd.length){
+    const cur = rd[rd.length-1]; let rate = s.default_miles_per_32 || 5000;
+    if(rd.length >= 2){ const f = rd[0], dt = f.tread_32 - cur.tread_32, dm = cur.miles - f.miles; if(dt > 0 && dm > 0){ rate = dm/dt; out.measured = true; } }
+    out.tread = cur.tread_32; out.rate = rate;
+    out.dueMiles = Math.round(cur.miles + (cur.tread_32 - (s.replace_at_32 ?? 4)) * rate);
+    out.milesLeft = out.dueMiles - odo();
+    if(!out.last) out.last = cur;
+  }
+  return out;
+}
+function intervalBase(s){
+  const last = lastDone(s.id);
+  const out = { s, last, milesLeft:null, dueMiles:null, daysLeft:null, dueDate:null };
+  if(!last) return out;
+  if(s.interval_miles && last.miles != null){ out.dueMiles = last.miles + s.interval_miles; out.milesLeft = out.dueMiles - odo(); }
+  if(s.interval_months && last.date){ out.dueDate = addMonths(last.date, s.interval_months); out.daysLeft = Math.floor((out.dueDate - new Date())/864e5); }
+  return out;
+}
+function due(s){
+  const out = s.tread_based ? treadBase(s) : intervalBase(s);
+  const ml = out.milesLeft, dl = out.daysLeft;
+  if(!out.last && out.tread == null) out.status='unknown';
+  else if((ml!=null && ml<0) || (dl!=null && dl<0)) out.status='overdue';
+  else if(ml!=null && ml<=20 || dl!=null && dl<=3) out.status='m20';
+  else if(ml!=null && ml<=100 || dl!=null && dl<=14) out.status='m100';
+  else if(ml!=null && ml<=500 || dl!=null && dl<=30) out.status='m500';
+  else if(ml!=null && ml<=1000) out.status='m1000';
+  else if(ml==null && dl==null) out.status='unknown';
+  else out.status='ok';
+  return out;
+}
+const ST = {
+  overdue:{label:'Overdue', c:'var(--red)', rank:0},
+  m20:{label:'≤ 20 mi', c:'var(--red)', rank:1},
+  m100:{label:'≤ 100 mi', c:'var(--orange)', rank:2},
+  m500:{label:'≤ 500 mi', c:'var(--yellow)', rank:3},
+  m1000:{label:'≤ 1,000 mi', c:'var(--blue)', rank:4},
+  ok:{label:'OK', c:'var(--green)', rank:5},
+  unknown:{label:'Not logged', c:'var(--grey)', rank:6}
+};
+function sortKey(d){ return [ST[d.status].rank, d.milesLeft ?? (d.daysLeft!=null ? d.daysLeft*30 : 1e9)]; }
+
+// ---------- render ----------
+function render(){
+  const v = D.vehicle || {};
+  $('vehName').textContent = [v.year, v.make, v.model, '·', v.engine, '·', v.drivetrain].filter(Boolean).join(' ');
+  $('odoVal').textContent = fmt(odo());
+  const u = D.odometer?.updated ? new Date(D.odometer.updated) : null;
+  $('odoMeta').textContent = u ? `· ${D.odometer.source==='pi'?'from Pi':'entered'} ${ago(u)}` : '';
+  renderDue(); renderHistory(); renderCosts(); renderParts(); renderSettings();
+}
+function ago(d){ const s=(Date.now()-d)/1000; if(s<90) return 'just now'; if(s<5400) return Math.round(s/60)+' min ago'; if(s<129600) return Math.round(s/3600)+' h ago'; return Math.round(s/86400)+' days ago'; }
+
+function renderDue(){
+  const ds = (D.schedule?.services||[]).map(due).sort((a,b)=>{ const x=sortKey(a), y=sortKey(b); return x[0]-y[0] || x[1]-y[1]; });
+  const count = k => ds.filter(d=>k.includes(d.status)).length;
+  $('chips').innerHTML = [
+    ['Overdue', count(['overdue']), 'var(--red)'],
+    ['Due ≤ 1,000 mi', count(['m20','m100','m500','m1000']), 'var(--yellow)'],
+    ['Not logged yet', count(['unknown']), 'var(--grey)'],
+  ].map(([l,n,c])=>`<span class="chip"><i style="color:${c}">${n}</i>${l}</span>`).join('');
+  $('dueList').innerHTML = ds.map(cardHTML).join('');
+}
+function whenText(d){
+  const bits = [];
+  if(d.milesLeft!=null) bits.push(d.milesLeft<0 ? `${fmt(-d.milesLeft)} mi overdue` : `in ${fmt(d.milesLeft)} mi · at ${fmt(d.dueMiles)}`);
+  if(d.daysLeft!=null) bits.push(d.daysLeft<0 ? `${-d.daysLeft} days overdue` : `by ${d.dueDate.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`);
+  if(d.tread!=null) bits.unshift(`${d.tread}/32 now`);
+  if(!d.last && d.tread==null) bits.push(d.s.tread_based ? 'Log a tread depth to start the estimate.' : 'No record yet. Log the last time it was done.');
+  else if(d.last.estimated) bits.push('estimated');
+  return bits.join(' · ');
+}
+function intervalText(s){
+  const a=[]; if(s.interval_miles) a.push(fmt(s.interval_miles)+' mi'); if(s.interval_months) a.push(s.interval_months+' months');
+  return a.join(' or ') + (a.length>1 ? ', whichever first' : '');
+}
+function storeLinks(pn){
+  if(!pn || /look up|check/i.test(pn)) return '';
+  const q = encodeURIComponent(pn);
+  return `<div class="links">
+    <a target="_blank" rel="noopener" href="https://www.autozone.com/searchresult?searchText=${q}">AutoZone</a>
+    <a target="_blank" rel="noopener" href="https://www.oreillyauto.com/search?q=${q}">O'Reilly</a>
+    <a target="_blank" rel="noopener" href="https://www.napaonline.com/search?text=${q}">NAPA</a>
+    <a target="_blank" rel="noopener" href="https://www.rockauto.com/en/partsearch/?partnum=${q}">RockAuto</a>
+    <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+2004+4Runner">Google</a></div>`;
+}
+function partHTML(p){
+  return `<div class="part"><div><b>${esc(p.name)}</b>${p.verify?'<span class="verify">verify fitment</span>':''}</div>
+    <div class="pn">${esc(p.oem)}${p.alt?` <span class="muted">· ${esc(p.alt)}</span>`:''}</div>${storeLinks(p.oem)}</div>`;
+}
+function cardHTML(d){
+  const s=d.s, st=ST[d.status];
+  let pct = 0;
+  if(d.tread!=null) pct = Math.min(100, Math.max(0, 100*(12 - d.tread)/(12 - (s.replace_at_32 ?? 4))));
+  else if(d.last && s.interval_miles && d.milesLeft!=null) pct = Math.min(100, Math.max(0, 100*(1 - d.milesLeft/s.interval_miles)));
+  else if(d.last && s.interval_months && d.daysLeft!=null) pct = Math.min(100, Math.max(0, 100*(1 - d.daysLeft/(s.interval_months*30.4))));
+  const how = encodeURIComponent(`2004 4Runner 4.0 V6 ${s.name} DIY`);
+  return `<div class="card" id="c-${esc(s.id)}">
+    <button class="card-h" onclick="this.parentElement.classList.toggle('open')">
+      <span class="dot" style="background:${st.c}"></span>
+      <span class="t"><div class="n">${esc(s.name)}</div><div class="s">${esc(whenText(d))}</div></span>
+      <span class="pill" style="background:${st.c}22;color:${st.c}">${st.label}</span>
+    </button>
+    ${(d.last||d.tread!=null) ? `<div class="bar"><div style="width:${pct}%;background:${st.c}"></div></div>` : ''}
+    <div class="detail">
+      <dl class="kv">
+        ${d.tread!=null ? `<dt>Tread</dt><dd>${d.tread}/32 now · replace at ${s.replace_at_32 ?? 4}/32 · ~${fmt(d.rate)} mi per 1/32 (${d.measured?'measured from your readings':'assumed until you log a 2nd reading'})</dd>` : ''}
+        <dt>Interval</dt><dd>${esc(s.tread_based ? 'By tread depth, or '+(s.interval_months/12)+' years of age' : intervalText(s))}</dd>
+        <dt>Last done</dt><dd>${d.last ? `${fmt(d.last.miles)} mi${d.last.date?' · '+esc(d.last.date):''}${d.last.estimated?' <span class="verify">estimated</span>':''}` : '—'}</dd>
+        ${s.fluid ? `<dt>Fluid</dt><dd>${esc(s.fluid.type)} · ${esc(s.fluid.qty)}${s.fluid.verify?'<span class="verify">verify</span>':''}</dd>`:''}
+        <dt>Difficulty</dt><dd>${'●'.repeat(s.difficulty||1)}${'○'.repeat(3-(s.difficulty||1))} · ~${s.minutes||'?'} min</dd>
+      </dl>
+      <div class="muted">${esc(s.why||'')}</div>
+      ${(s.parts||[]).length ? '<h3>Parts</h3>'+s.parts.map(partHTML).join('') : ''}
+      ${(s.torque||[]).length ? '<h3>Torque</h3>'+s.torque.map(t=>`<div>${esc(t.what)}: <b>${esc(t.spec)}</b>${t.verify?'<span class="verify">verify</span>':''}</div>`).join('') : ''}
+      ${(s.tools||[]).length ? '<h3>Tools</h3><div>'+s.tools.map(t=>`<span class="tag">${esc(t)}</span>`).join('')+'</div>' : ''}
+      ${s.notes ? `<h3>Notes</h3><div>${esc(s.notes)}</div>`:''}
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary small" onclick="openLog('${esc(s.id)}')">Log this</button>
+        <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${how}">How-to videos</a>
+      </div>
+    </div></div>`;
+}
+
+function renderHistory(){
+  const es = [...(D.log?.entries||[])].sort((a,b)=>(b.miles??-1)-(a.miles??-1) || String(b.date||'').localeCompare(String(a.date||'')));
+  const names = Object.fromEntries((D.schedule?.services||[]).map(s=>[s.id,s.name]));
+  const spent = es.reduce((t,e)=>t+(+e.cost||0),0);
+  const diy = es.filter(e=>/diy|me|self/i.test(e.who||'')).length;
+  $('histStats').innerHTML = `<div class="stat"><span class="muted">Total logged spend</span><b>$${spent.toLocaleString(undefined,{maximumFractionDigits:0})}</b></div>
+    <div class="stat"><span class="muted">Records · DIY jobs</span><b>${es.length} · ${diy}</b></div>`;
+  $('histList').innerHTML = es.length ? es.map(e=>`<div class="card hist">
+    <div class="top"><b>${e.title?esc(e.title):(e.miles!=null?fmt(e.miles)+' mi':'Mileage unknown')}</b><span class="muted">${e.title&&e.miles!=null?fmt(e.miles)+' mi · ':''}${esc(e.date||'date unknown')}${e.cost!=null?' · $'+esc(e.cost):''}</span></div>
+    <div>${e.title?'':(e.services||[]).map(id=>`<span class="tag">${esc(names[id]||id)}</span>`).join('')}</div>
+    <div class="muted" style="margin-top:6px">${esc(e.who||'')}${e.estimated?' · <span class="verify">estimated</span>':''}</div>
+    ${(e.parts||[]).length?`<div style="margin-top:4px;font-size:13px">${e.parts.map(esc).join('<br>')}</div>`:''}
+    ${e.notes?`<div class="muted" style="margin-top:6px;font-size:13px">${esc(e.notes)}</div>`:''}
+    ${e.source?`<div class="muted" style="margin-top:4px;font-size:12px">Source: ${esc(e.source)}</div>`:''}
+    ${(e.receipts||[]).length && !demo ? `<div class="links">${e.receipts.map((p,i)=>`<a href="#" onclick="viewReceipt('${esc(p)}');return false">View receipt${e.receipts.length>1?' '+(i+1):''}</a>`).join('')}</div>`:''}
+  </div>`).join('') : '<p class="muted">No records yet.</p>';
+}
+
+function renderParts(){
+  const ds = (D.schedule?.services||[]).map(due).filter(d=>['overdue','m20','m100','m500','m1000'].includes(d.status));
+  const rows = ds.filter(d=>(d.s.parts||[]).length || d.s.fluid);
+  $('shopList').innerHTML = rows.length ? rows.map(d=>`<div class="card" style="padding:12px 14px">
+      <div class="row" style="justify-content:space-between"><b>${esc(d.s.name)}</b><span class="pill" style="background:${ST[d.status].c}22;color:${ST[d.status].c}">${ST[d.status].label}</span></div>
+      ${d.s.fluid?`<div class="part"><b>Fluid</b><div>${esc(d.s.fluid.type)} · ${esc(d.s.fluid.qty)}</div></div>`:''}
+      ${(d.s.parts||[]).map(partHTML).join('')}</div>`).join('')
+    : '<p class="muted">Nothing with parts is due in the next 1,000 mi.</p>';
+}
+function findStores(useZip){
+  const chains = ["AutoZone","O'Reilly Auto Parts","NAPA Auto Parts","auto parts store"];
+  const show = where => {
+    $('storeLinks').innerHTML = chains.map(c=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(c+' '+(where.q||''))}${where.ll?'/@'+where.ll+',13z':''}">${esc(c)}</a>`).join('');
+  };
+  if(useZip){ const z=$('zip').value.trim(); if(!z) return toast('Enter a ZIP'); return show({q:'near '+z}); }
+  if(!navigator.geolocation) return toast('Location not available, use ZIP');
+  navigator.geolocation.getCurrentPosition(
+    p => show({ q:'', ll: p.coords.latitude.toFixed(4)+','+p.coords.longitude.toFixed(4) }),
+    () => toast('Location blocked, use ZIP'), { timeout: 8000 });
+}
+
+function renderSettings(){
+  $('cfgAiKey').value = cfg.aiKey||''; $('cfgAiModel').value = cfg.aiModel||'claude-sonnet-5-6';
+  $('cfgOwned').value = (D.vehicle||{}).owned_since||'';
+  $('cfgOwner').value = cfg.owner||''; $('cfgRepo').value = cfg.repo||''; $('cfgBranch').value = cfg.branch||''; $('cfgToken').value = cfg.token||'';
+  const v = D.vehicle||{};
+  $('tireInfo').textContent = v.tires ? `Stock ${v.tires.stock}, current ${v.tires.current}. The Pi multiplies OBD speed by ${v.tire_factor} so its mileage count matches real distance. Update the odometer by hand every few weeks to keep it calibrated.` : '';
+}
+async function loadRecalls(){
+  const v = D.vehicle||{};
+  $('recalls').textContent = 'Loading…';
+  try{
+    const r = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(v.make||'Toyota')}&model=${encodeURIComponent(v.model||'4Runner')}&modelYear=${v.year||2004}`);
+    const j = await r.json();
+    const rs = j.results||[];
+    $('recalls').innerHTML = rs.length ? rs.map(x=>`<div class="part"><b>${esc(x.Component)}</b> <span class="muted">· ${esc(x.ReportReceivedDate||'')} · #${esc(x.NHTSACampaignNumber)}</span><div style="font-size:13px;margin-top:4px">${esc((x.Summary||'').slice(0,260))}${(x.Summary||'').length>260?'…':''}</div></div>`).join('')
+      + '<p class="muted">These are for all 2004 4Runners. Check your VIN on nhtsa.gov to see which apply to your truck and are still open.</p>'
+      : 'No recalls returned.';
+  }catch(e){ $('recalls').textContent = 'Could not load recalls here. Use the nhtsa.gov link.'; }
+}
+function saveCfg(){
+  cfg = { ...cfg, owner:$('cfgOwner').value.trim(), repo:$('cfgRepo').value.trim()||'4runner-data', branch:$('cfgBranch').value.trim()||'main', token:$('cfgToken').value.trim() };
+  store.set('rmx_cfg', cfg); toast('Saved'); load().then(()=>tab('due'));
+}
+function clearCfg(){ store.del('rmx_cfg'); store.del('rmx_cache'); cfg={}; toast('Disconnected'); load(); }
+function exportData(){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+  a.download='4runner-maintenance-backup.json'; a.click();
+}
+
+// ---------- modals ----------
+function openM(id){ $(id).classList.add('on'); }
+function closeM(id){ $(id).classList.remove('on'); }
+function openLog(pre){
+  $('logChecks').innerHTML = (D.schedule?.services||[]).map(s=>`<label><input type="checkbox" value="${esc(s.id)}" ${s.id===pre?'checked':''}>${esc(s.name)}</label>`).join('');
+  $('logDate').value = new Date().toLocaleDateString('en-CA');
+  $('logMiles').value = Math.round(odo());
+  ['logCost','logParts','logNotes','logTread'].forEach(i=>$(i).value='');
+  $('logWho').value = 'DIY';
+  openM('logModal');
+}
+async function saveLog(){
+  const services = [...$('logChecks').querySelectorAll('input:checked')].map(i=>i.value);
+  const miles = parseInt($('logMiles').value,10);
+  const tread = $('logTread').value !== '' ? +$('logTread').value : null;
+  if(!services.length && tread == null) return toast('Pick a service or enter a tread depth');
+  if(!(miles>0)) return toast('Enter the odometer reading');
+  const entry = {
+    id: 'e'+Date.now().toString(36), date: $('logDate').value || null, miles, services,
+    cost: $('logCost').value ? +$('logCost').value : null, who: $('logWho').value.trim() || 'DIY',
+    parts: $('logParts').value.split('\n').map(s=>s.trim()).filter(Boolean), notes: $('logNotes').value.trim()
+  };
+  if(tread != null) entry.tread_32 = tread;
+  try{
+    await update('log', d => { (d.entries ||= []).push(entry); }, `Log ${services.join(', ') || 'tread '+tread+'/32'} @ ${miles} mi`);
+    if(miles > odo()) await setOdo(miles, false);
+    closeM('logModal'); toast(demo?'Logged (demo, not saved)':'Saved to GitHub'); render();
+  }catch(e){ toast('Save failed: '+e.message); }
+}
+function openOdo(){ $('odoInput').value = Math.round(odo()); openM('odoModal'); }
+async function setOdo(miles, doRender=true){
+  await update('odometer', d => { d.miles = miles; d.updated = new Date().toISOString(); d.source = 'manual'; }, `Odometer ${miles}`);
+  if(doRender) render();
+}
+async function saveOdo(){
+  const m = parseInt($('odoInput').value,10);
+  if(!(m>0)) return toast('Enter a number');
+  try{ await setOdo(m); closeM('odoModal'); toast(demo?'Updated (demo)':'Saved to GitHub'); }catch(e){ toast('Save failed: '+e.message); }
+}
+
+function tab(name){
+  ['due','history','costs','receipt','parts','settings'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==name));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  window.scrollTo(0,0);
+}
+
+// ================= Claude API (direct from browser, user's own key) =================
+async function claude(content, system, maxTokens = 4000){
+  if(!cfg.aiKey) throw new Error('Add your Claude API key in Settings first');
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{ 'x-api-key':cfg.aiKey, 'anthropic-version':'2023-06-01', 'content-type':'application/json', 'anthropic-dangerous-direct-browser-access':'true' },
+    body: JSON.stringify({ model: cfg.aiModel || 'claude-sonnet-5-6', max_tokens: maxTokens, system, messages:[{ role:'user', content }] })
+  });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error?.message || ('Claude API ' + r.status));
+  return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+}
+function saveAi(){ cfg.aiKey = $('cfgAiKey').value.trim(); cfg.aiModel = $('cfgAiModel').value; store.set('rmx_cfg', cfg); toast('Claude settings saved'); }
+async function saveOwned(){
+  const v = $('cfgOwned').value || null;
+  try{ await update('vehicle', d => { d.owned_since = v; }, 'Set owned-since date'); toast('Saved'); render(); }catch(e){ toast('Save failed: '+e.message); }
+}
+function serviceName(id){ return (D.schedule?.services||[]).find(s=>s.id===id)?.name || id; }
+
+// ================= Ask your truck =================
+function localSearch(q){
+  q = q.trim().toLowerCase();
+  if(q.length < 2){ $('askOut').innerHTML = ''; return; }
+  const words = q.split(/\s+/).filter(w => w.length > 2 && !['when','what','did','the','last','was','how','many','much','does','have','for','and','are','need','my'].includes(w));
+  if(!words.length){ $('askOut').innerHTML = ''; return; }
+  const score = txt => words.reduce((n,w) => n + (txt.toLowerCase().includes(w) ? 1 : 0), 0);
+  const hits = [];
+  (D.schedule?.services||[]).forEach(s => { const n = score([s.name, s.category, s.why, s.notes, (s.parts||[]).map(p=>p.name+' '+p.oem).join(' ')].join(' ')); if(n) hits.push({n:n+0.5, html:`<button class="hit" onclick="tab('due');openCard('${esc(s.id)}')"><b>${esc(s.name)}</b> <small>· ${esc(whenText(due(s)))}</small></button>`}); });
+  (D.log?.entries||[]).forEach(e => { const n = score([e.title||'', (e.services||[]).map(serviceName).join(' '), e.who, e.notes, (e.parts||[]).join(' ')].join(' ')); if(n) hits.push({n, html:`<button class="hit" onclick="tab('history')"><b>${esc(e.title || (e.services||[]).map(serviceName).join(', '))}</b><br><small>${e.miles!=null?fmt(e.miles)+' mi · ':''}${esc(e.date||'date unknown')} · ${esc(e.who||'')}</small></button>`}); });
+  hits.sort((a,b) => b.n - a.n);
+  $('askOut').innerHTML = hits.slice(0,5).map(h=>h.html).join('') + (hits.length ? `<div class="muted" style="font-size:12px">Matching records. Tap Ask for an answer from Claude.</div>` : '');
+}
+function openCard(id){ const c = document.getElementById('c-'+id); if(c){ c.classList.add('open'); c.scrollIntoView({behavior:'smooth', block:'center'}); } }
+function truckContext(){
+  const dueList = (D.schedule?.services||[]).map(due).map(d => ({ service:d.s.name, id:d.s.id, status:ST[d.status].label, miles_left:d.milesLeft, due_at_miles:d.dueMiles, due_date:d.dueDate?d.dueDate.toISOString().slice(0,10):null, tread_32:d.tread ?? undefined, last_done: d.last ? {miles:d.last.miles, date:d.last.date, estimated:!!d.last.estimated} : null }));
+  const schedule = (D.schedule?.services||[]).map(s => ({ id:s.id, name:s.name, interval_miles:s.interval_miles, interval_months:s.interval_months, fluid:s.fluid, parts:s.parts, torque:s.torque, tools:s.tools, why:s.why, notes:s.notes }));
+  return JSON.stringify({ today:new Date().toISOString().slice(0,10), vehicle:D.vehicle, odometer:D.odometer, due:dueList, service_log:D.log?.entries, schedule });
+}
+async function askTruck(){
+  const q = $('askInput').value.trim();
+  if(!q) return;
+  if(!cfg.aiKey){ localSearch(q); $('askOut').insertAdjacentHTML('afterbegin', `<div class="banner">Add a Claude API key in <a href="#" onclick="tab('settings');return false">Settings</a> to get full answers. Showing matching records for now.</div>`); return; }
+  $('askOut').innerHTML = `<div class="answer"><span class="spin"></span>Checking your records…</div>`;
+  const system = `You are the maintenance assistant for the owner's own truck. Answer ONLY from the JSON records provided (service log, schedule, due list, odometer). Rules:
+- Lead with the direct answer in one or two sentences, then any detail. Keep it short enough to read on a phone. Plain text, no markdown headers.
+- Quote dates and mileages from the records. If a record is marked estimated, say so.
+- If the records don't contain the answer, say that plainly and suggest what to log. Never invent a service, part number, torque spec or date.
+- Spec values marked verify:true must be described as needing confirmation.
+- If something sounds unsafe (brakes, steering, overheating, fuel smell), say to stop driving and get it checked.`;
+  try{
+    const ans = await claude(`Records:\n${truckContext()}\n\nQuestion: ${q}`, system, 2000);
+    $('askOut').innerHTML = `<div class="answer">${esc(ans)}</div><div class="muted" style="font-size:12px">Answered by Claude from your records. Double-check anything important.</div>`;
+  }catch(e){ $('askOut').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+
+// ================= Costs =================
+let costScope = 'all';
+function setScope(s){ costScope = s; document.querySelectorAll('#costScope button').forEach(b=>b.classList.toggle('on', b.dataset.s===s)); renderCosts(); }
+function costCategory(e){
+  const sv = e.services || [];
+  if(e.category) return e.category;
+  if(/^parts from/i.test(e.who||'') || /^diy/i.test(e.who||'')) return 'DIY parts';
+  if(sv.length && sv.every(x => x==='smog')) return 'Smog & registration';
+  if(e.category) return e.category;
+  if(e.title) return 'Repairs';
+  if(sv.length && sv.every(x => ['alignment','tire_rotation','tires','brake_inspect'].includes(x))) return 'Tires & alignment';
+  return 'Maintenance';
+}
+function bars(rows, money=true){
+  const max = Math.max(...rows.map(r=>r[1]), 1);
+  return rows.map(([k,v,extra]) => `<div class="barrow" title="${esc(k)}: $${v.toLocaleString(undefined,{maximumFractionDigits:0})}${extra?' · '+esc(extra):''}">
+    <span>${esc(k)}</span><span class="track"><span class="fill" style="display:block;width:${(100*v/max).toFixed(1)}%"></span></span><span class="v">$${v.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>`).join('');
+}
+function renderCosts(){
+  const owned = (D.vehicle||{}).owned_since;
+  let es = (D.log?.entries||[]).filter(e => e.cost != null);
+  if(costScope === 'mine'){
+    if(!owned){ $('costBody').innerHTML = `<p class="muted">Set the date you bought the truck in <a href="#" onclick="tab('settings');return false">Settings</a> to see your own costs.</p>`; return; }
+    es = es.filter(e => e.date && e.date >= owned);
+  }
+  const total = es.reduce((t,e) => t + (+e.cost), 0);
+  const withMiles = (D.log?.entries||[]).filter(e => e.miles != null && (costScope==='all' || (e.date && e.date >= owned)));
+  const startMiles = withMiles.length ? Math.min(...withMiles.map(e=>e.miles)) : odo();
+  const span = Math.max(1, odo() - startMiles);
+  const byCat = {}; es.forEach(e => { const c = costCategory(e); byCat[c] = (byCat[c]||0) + (+e.cost); });
+  const routine = total - (byCat['Repairs']||0);
+  const byYear = {}; es.forEach(e => { const y = (e.date||'').slice(0,4) || 'Unknown'; byYear[y] = (byYear[y]||0) + (+e.cost); });
+  const diy = byCat['DIY parts']||0, shop = total - diy;
+  const top = [...es].sort((a,b) => b.cost - a.cost).slice(0,6);
+  $('costBody').innerHTML = `
+    <div class="stats">
+      <div class="stat"><span class="muted">Total logged</span><b>$${total.toLocaleString(undefined,{maximumFractionDigits:0})}</b><span class="muted" style="font-size:12px">${es.length} receipts</span></div>
+      <div class="stat"><span class="muted">Cost per mile</span><b>$${(total/span).toFixed(3)}</b><span class="muted" style="font-size:12px">over ${fmt(span)} mi</span></div>
+      <div class="stat"><span class="muted">Routine, no big repairs</span><b>$${(routine/span).toFixed(3)}/mi</b><span class="muted" style="font-size:12px">$${routine.toLocaleString(undefined,{maximumFractionDigits:0})} total</span></div>
+      <div class="stat"><span class="muted">Shop vs DIY parts</span><b>${total ? Math.round(100*shop/total) : 0}% / ${total ? Math.round(100*diy/total) : 0}%</b><span class="muted" style="font-size:12px">$${shop.toLocaleString(undefined,{maximumFractionDigits:0})} / $${diy.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>
+    </div>
+    <h3>By category</h3>${bars(Object.entries(byCat).sort((a,b)=>b[1]-a[1]))}
+    <h3>By year</h3>${bars(Object.entries(byYear).sort((a,b)=>a[0].localeCompare(b[0])))}
+    <h3>Biggest expenses</h3>
+    <table class="t"><tr><th>Date</th><th>What</th><th class="n">Cost</th></tr>
+      ${top.map(e => `<tr><td>${esc(e.date||'—')}</td><td>${esc(e.title || (e.services||[]).map(serviceName).join(', ') || e.who)}<br><span class="muted">${esc(e.who||'')}</span></td><td class="n">$${(+e.cost).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`).join('')}
+    </table>
+    <p class="muted" style="font-size:12px">Only receipts with a cost are counted. Gaps in the paper trail (like owner-done oil changes) mean real spending was higher.</p>`;
+}
+
+// ================= Receipt upload =================
+let rcptFiles = [];   // {name, mime, b64, preview}
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  const dataUrl = c.toDataURL('image/jpeg', 0.82);
+  return { mime:'image/jpeg', b64:dataUrl.split(',')[1], preview:dataUrl };
+}
+const fileToB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+async function pickReceipts(list){
+  rcptFiles = []; $('rcptReview').innerHTML = ''; $('rcptStatus').textContent = '';
+  for(const f of list){
+    try{
+      if(f.type === 'application/pdf'){
+        if(f.size > 20e6){ toast(f.name+' is over 20 MB'); continue; }
+        rcptFiles.push({ name:f.name, mime:'application/pdf', b64: await fileToB64(f) });
+      } else rcptFiles.push({ name:f.name, ...(await shrinkImage(f)) });
+    }catch(e){ toast('Could not read '+f.name); }
+  }
+  $('rcptThumbs').innerHTML = rcptFiles.map(f => f.preview ? `<img src="${f.preview}" alt="">` : `<div class="pdf">PDF</div>`).join('');
+  $('rcptRead').disabled = !rcptFiles.length;
+}
+function parseJSON(txt){
+  const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/); const s = (m ? m[1] : txt);
+  return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}')+1));
+}
+async function readReceipts(){
+  if(!rcptFiles.length) return;
+  $('rcptRead').disabled = true;
+  $('rcptStatus').innerHTML = '<span class="spin"></span>Claude is reading the receipt…';
+  const services = (D.schedule?.services||[]).map(s => `${s.id}: ${s.name}`).join('\n');
+  const system = `You turn vehicle service receipts into structured log entries for the owner's maintenance tracker. Return ONLY a JSON object, no prose:
+{"entries":[{"date":"YYYY-MM-DD or null","miles":integer or null,"services":[service ids],"title":"short label, only for repairs/purchases that don't match a service id, else omit","who":"shop name, city (or 'Parts from <store>')","cost":number or null,"parts":["part number + description", ...],"notes":"anything useful: measurements, recommendations, declined work","tread_32":integer or omit}],
+ "warnings":["anything unclear, unreadable, or that looks wrong"]}
+Rules:
+- Use ONLY these service ids, and only for work actually performed (not recommended or declined):
+${services}
+- One entry per visit/invoice. Multi-page invoices are one entry. A parts-only purchase gets services [] and a title.
+- miles = odometer reading on the receipt (mileage in, or a handwritten odometer). Never guess; use null if not shown.
+- cost = the invoice grand total including tax.
+- Do NOT include personal information: no customer names, addresses, phone numbers, emails, license plates, or card numbers.
+- The truck's current odometer is ${odo()}; flag in warnings any mileage that doesn't fit.`;
+  const content = rcptFiles.map(f => f.mime === 'application/pdf'
+      ? { type:'document', source:{ type:'base64', media_type:'application/pdf', data:f.b64 } }
+      : { type:'image', source:{ type:'base64', media_type:f.mime, data:f.b64 } });
+  content.push({ type:'text', text:'Extract the log entries from these receipt pages.' });
+  try{
+    const out = parseJSON(await claude(content, system, 4000));
+    renderReview(out);
+    $('rcptStatus').textContent = 'Check everything below, fix anything wrong, then save.';
+  }catch(e){ $('rcptStatus').innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
+  $('rcptRead').disabled = false;
+}
+let reviewEntries = [];
+function renderReview(out){
+  reviewEntries = (out.entries || []);
+  const svc = D.schedule?.services || [];
+  $('rcptReview').innerHTML = (out.warnings||[]).map(w => `<div class="banner">${esc(w)}</div>`).join('') + reviewEntries.map((e,i) => `
+    <div class="review" id="rv-${i}">
+      <b>Entry ${i+1}</b>
+      <label>Label (only for repairs / parts purchases)</label><input data-f="title" value="${esc(e.title||'')}">
+      <div class="grid2"><div><label>Date</label><input type="date" data-f="date" value="${esc(e.date||'')}"></div><div><label>Odometer</label><input type="number" data-f="miles" value="${e.miles ?? ''}"></div></div>
+      <div class="grid2"><div><label>Cost ($)</label><input type="number" step="0.01" data-f="cost" value="${e.cost ?? ''}"></div><div><label>Tread (/32)</label><input type="number" data-f="tread_32" value="${e.tread_32 ?? ''}"></div></div>
+      <label>Shop / store</label><input data-f="who" value="${esc(e.who||'')}">
+      <label>Services done</label>
+      <div class="checks">${svc.map(s => `<label><input type="checkbox" value="${esc(s.id)}" ${(e.services||[]).includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')}</div>
+      <label>Parts (one per line)</label><textarea data-f="parts">${esc((e.parts||[]).join('\n'))}</textarea>
+      <label>Notes</label><textarea data-f="notes">${esc(e.notes||'')}</textarea>
+    </div>`).join('') + (reviewEntries.length ? `<div class="row"><button class="btn primary" onclick="saveReview()">Save ${reviewEntries.length>1?'all '+reviewEntries.length+' entries':'entry'}</button><button class="btn" onclick="pickReceipts([])">Discard</button></div>` : '<p class="muted">No entries found.</p>');
+}
+async function ghPutRaw(path, b64, message){
+  const r = await fetch(api(path), { method:'PUT', headers:{ ...hdrs(), 'Content-Type':'application/json' }, body: JSON.stringify({ message, content:b64, branch:cfg.branch||'main' }) });
+  if(!r.ok) throw new Error(`${path}: GitHub ${r.status}`);
+}
+async function saveReview(){
+  const stamp = Date.now().toString(36);
+  const entries = reviewEntries.map((_,i) => {
+    const el = $('rv-'+i), g = f => el.querySelector(`[data-f="${f}"]`).value.trim();
+    const e = { id:'r'+stamp+i, date:g('date')||null, miles:g('miles')?parseInt(g('miles'),10):null,
+      services:[...el.querySelectorAll('.checks input:checked')].map(x=>x.value), cost:g('cost')?+g('cost'):null,
+      who:g('who'), parts:g('parts').split('\n').map(s=>s.trim()).filter(Boolean), notes:g('notes') };
+    if(g('title')) e.title = g('title');
+    if(g('tread_32')) e.tread_32 = +g('tread_32');
+    return e;
+  });
+  $('rcptStatus').innerHTML = '<span class="spin"></span>Saving…';
+  try{
+    const paths = [];
+    if(!demo){
+      for(const [i,f] of rcptFiles.entries()){
+        const ext = f.mime === 'application/pdf' ? 'pdf' : 'jpg';
+        const path = `receipts/${entries[0].date || new Date().toISOString().slice(0,10)}-${stamp}-${i+1}.${ext}`;
+        await ghPutRaw(path, f.b64, `Add receipt ${path}`); paths.push(path);
+      }
+    }
+    entries.forEach(e => { e.receipts = paths; e.source = 'Receipt upload (read by Claude, checked by me)'; });
+    await update('log', d => { (d.entries ||= []).push(...entries); }, `Log ${entries.length} entr${entries.length>1?'ies':'y'} from receipt`);
+    const maxMiles = Math.max(...entries.map(e=>e.miles||0));
+    if(maxMiles > odo()) await setOdo(maxMiles, false);
+    rcptFiles = []; reviewEntries = []; $('rcptThumbs').innerHTML = ''; $('rcptReview').innerHTML = ''; $('rcptRead').disabled = true;
+    $('rcptStatus').textContent = demo ? 'Saved (demo, not stored).' : 'Saved to GitHub with the receipt image.';
+    render();
+  }catch(e){ $('rcptStatus').innerHTML = `<span style="color:var(--red)">Save failed: ${esc(e.message)}</span>`; }
+}
+async function viewReceipt(path){
+  try{
+    const r = await fetch(api(path)+'?ref='+encodeURIComponent(cfg.branch||'main'), { headers:{ ...hdrs(), Accept:'application/vnd.github.raw' } });
+    if(!r.ok) throw new Error('GitHub '+r.status);
+    window.open(URL.createObjectURL(await r.blob()), '_blank');
+  }catch(e){ toast('Could not open receipt: '+e.message); }
+}
+
+load();
+</script>
+</body>
+</html>

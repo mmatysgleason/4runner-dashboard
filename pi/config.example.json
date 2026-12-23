@@ -1,0 +1,16 @@
+{
+  "github_owner": "YOUR-GITHUB-USERNAME",
+  "github_repo": "4runner-data",
+  "github_branch": "main",
+  "github_token": "github_pat_...  (fine-grained, only the 4runner-data repo, Contents: read & write)",
+  "state_dir": "/mnt/carlog/4runner-maint",
+  "tire_factor": 1.034,
+  "thresholds_miles": [1000, 500, 100, 20],
+  "thresholds_days": [30, 14, 3],
+  "startup_popup_seconds": 15,
+  "drive_banner_seconds": 8,
+  "sync_minutes": 10,
+  "obd_port": null,
+  "sound": true,
+  "sound_command": ["aplay", "-q"]
+}
